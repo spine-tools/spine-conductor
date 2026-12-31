@@ -128,18 +128,12 @@ def guess_next_versions(
     """
     project = read_toml(f"{repos[0].working_dir}/pyproject.toml")
     project = project["tool"]["setuptools_scm"]
-    if bump_version_part == VersionPart.patch:
-        version_scheme = "guess-next-dev"
-    else:
-        version_scheme = project.get("version_scheme", "release-branch-semver")
+    version_scheme = project["version_scheme"]
     versions = [
         version.parse(get_version(root=repo.working_dir, version_scheme=version_scheme))
         for repo in repos
     ]
-
-    if bump_version_part == VersionPart.major:
-        return [bump_version(ver, VersionPart.major) for ver in versions]
-    return [version.base_version for version in versions]
+    return [bump_version(ver, bump_version_part) for ver in versions]
 
 
 class redict(dict):
